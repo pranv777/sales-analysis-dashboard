@@ -1,0 +1,13 @@
+Check,Count
+Rows loaded,9994
+Cells with extra whitespace fixed,48
+Segment values re-cased,0
+Unparseable dates,0
+Exact duplicate rows removed,0
+Missing Postal Codes set to 'Unknown',0
+Rows removed for missing/invalid required values,0
+"Rows where Ship Date < Order Date (flagged, kept)",0
+Rows with Sales <= 0 (flagged),0
+Rows with Quantity <= 0 (flagged),0
+Rows with missing/out-of-range Discount (flagged),0
+Rows in cleaned dataset,9994

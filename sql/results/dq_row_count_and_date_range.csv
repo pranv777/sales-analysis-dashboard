@@ -1,0 +1,2 @@
+total_rows,distinct_orders,distinct_customers,distinct_products,first_order_date,last_order_date
+9994,5009,793,1862,2014-01-03,2017-12-30

@@ -1,0 +1,37 @@
+order_month,month_name,category,total_sales,total_profit
+1,Jan,Furniture,31569.24,-1944.21
+1,Jan,Office Supplies,33233.83,6243.77
+1,Jan,Technology,30121.76,4834.89
+2,Feb,Furniture,15765.92,693.58
+2,Feb,Office Supplies,20641.91,4274.02
+2,Feb,Technology,23343.42,5327.01
+3,Mar,Furniture,50768.28,771.99
+3,Mar,Office Supplies,56385.64,10455.63
+3,Mar,Technology,97851.57,17367.07
+4,Apr,Furniture,40698.58,1460.33
+4,Apr,Office Supplies,49433.27,4747.69
+4,Apr,Technology,47630.28,5379.42
+5,May,Furniture,48365.13,2302.3
+5,May,Office Supplies,43021.53,9030.05
+5,May,Technology,63642.15,11078.96
+6,Jun,Furniture,52999.46,982.38
+6,Jun,Office Supplies,51414.63,11073.29
+6,Jun,Technology,48304.58,9230.12
+7,Jul,Furniture,49377.01,1412.68
+7,Jul,Office Supplies,43007.06,2319.01
+7,Jul,Technology,54854.03,10100.97
+8,Aug,Furniture,44884.04,4.09
+8,Aug,Office Supplies,62134.16,12673.4
+8,Aug,Technology,52025.86,9099.44
+9,Sep,Furniture,106380.59,5460
+9,Sep,Office Supplies,101888.65,17299.21
+9,Sep,Technology,99380.71,14098.26
+10,Oct,Furniture,58087.52,-3027.93
+10,Oct,Office Supplies,55203.52,10929.41
+10,Oct,Technology,87031.95,23882.57
+11,Nov,Furniture,121286.05,3920
+11,Nov,Office Supplies,100040.18,15508.01
+11,Nov,Technology,131134.84,16040.41
+12,Dec,Furniture,121817.97,6416.06
+12,Dec,Office Supplies,102642.64,17937.32
+12,Dec,Technology,100832.89,19015.81

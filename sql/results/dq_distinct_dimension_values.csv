@@ -1,0 +1,15 @@
+dimension,value,rows_count
+region,Central,2323
+region,East,2848
+region,South,1620
+region,West,3203
+category,Furniture,2121
+category,Office Supplies,6026
+category,Technology,1847
+segment,Consumer,5191
+segment,Corporate,3020
+segment,Home Office,1783
+ship_mode,First Class,1538
+ship_mode,Same Day,543
+ship_mode,Second Class,1945
+ship_mode,Standard Class,5968

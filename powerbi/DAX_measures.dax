@@ -1,0 +1,126 @@
+// =====================================================================
+// DAX_measures.dax  -  paste each block into Power BI: Home > New measure / New table
+// Table names assumed:  'Sales'  (the cleaned CSV)   and   'Calendar'  (date table below)
+// The loader names the row margin column 'Row Profit Margin %' to avoid a name collision with the weighted measure.
+// Tip: create a blank table called "_Measures" to keep all measures in one folder.
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// 0. DATE TABLE  (Modeling > New table)  -> then mark as date table, relate Calendar[Date] 1:* Sales[Order Date]
+// ---------------------------------------------------------------------
+Calendar =
+ADDCOLUMNS (
+    CALENDAR (
+        DATE ( YEAR ( MIN ( Sales[Order Date] ) ), 1, 1 ),
+        DATE ( YEAR ( MAX ( Sales[Order Date] ) ), 12, 31 )
+    ),
+    "Year", YEAR ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "mmm" ),
+    "Quarter", "Q" & ROUNDUP ( MONTH ( [Date] ) / 3, 0 ),
+    "Year-Month", FORMAT ( [Date], "yyyy-mm" )
+)
+// After creating: select column [Month] > Column tools > Sort by column > [Month Number]
+
+// ---------------------------------------------------------------------
+// 1. CORE KPIs  (these feed the KPI cards)
+// ---------------------------------------------------------------------
+Total Sales      = SUM ( Sales[Sales] )
+Total Profit     = SUM ( Sales[Profit] )
+Profit Margin %  = DIVIDE ( [Total Profit], [Total Sales] )
+Total Orders     = DISTINCTCOUNT ( Sales[Order ID] )
+Units Sold       = SUM ( Sales[Quantity] )
+Avg Order Value  = DIVIDE ( [Total Sales], [Total Orders] )
+Total Customers  = DISTINCTCOUNT ( Sales[Customer ID] )
+Avg Discount %   = AVERAGE ( Sales[Discount] )
+
+// ---------------------------------------------------------------------
+// 2. TIME INTELLIGENCE  (requires the Calendar table to be marked as a date table)
+// ---------------------------------------------------------------------
+Sales LY         = CALCULATE ( [Total Sales],  SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+Profit LY        = CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+Sales YoY %      = DIVIDE ( [Total Sales]  - [Sales LY],  [Sales LY] )
+Profit YoY %     = DIVIDE ( [Total Profit] - [Profit LY], [Profit LY] )
+
+Sales Last Month = CALCULATE ( [Total Sales], PREVIOUSMONTH ( 'Calendar'[Date] ) )
+Sales MoM %      = DIVIDE ( [Total Sales] - [Sales Last Month], [Sales Last Month] )
+
+Sales YTD        = TOTALYTD ( [Total Sales],  'Calendar'[Date] )
+Profit YTD       = TOTALYTD ( [Total Profit], 'Calendar'[Date] )
+// Trailing 3-month average of monthly sales (use on a monthly line chart)
+Sales 3M Avg (monthly) =
+VAR EndMonth = EOMONTH ( MAX ( 'Calendar'[Date] ), 0 )
+VAR StartMonth = EOMONTH ( EndMonth, -3 ) + 1
+RETURN
+    CALCULATE (
+        AVERAGEX ( VALUES ( 'Calendar'[Year-Month] ), [Total Sales] ),
+        REMOVEFILTERS ( 'Calendar' ),
+        DATESBETWEEN ( 'Calendar'[Date], StartMonth, EndMonth )
+    )
+
+// ---------------------------------------------------------------------
+// 3. SEASONALITY   (use on a column chart with Calendar[Month] on the axis)
+// ---------------------------------------------------------------------
+Avg Sales per Month-of-Year =
+DIVIDE ( [Total Sales], DISTINCTCOUNT ( 'Calendar'[Year] ) )
+
+Avg Sales All Months =
+DIVIDE (
+    CALCULATE ( [Total Sales], REMOVEFILTERS ( 'Calendar'[Month], 'Calendar'[Month Number], 'Calendar'[Quarter] ) ),
+    DISTINCTCOUNT ( 'Calendar'[Year] ) * 12
+)
+
+Seasonality Index = DIVIDE ( [Avg Sales per Month-of-Year], [Avg Sales All Months] )
+
+// ---------------------------------------------------------------------
+// 4. PERFORMANCE / RANKING
+// ---------------------------------------------------------------------
+Product Profit Rank =
+RANKX ( ALL ( Sales[Product Name] ), [Total Profit], , DESC, DENSE )
+
+Sub-Category Profit Rank =
+RANKX ( ALL ( Sales[Sub-Category] ), [Total Profit], , DESC, DENSE )
+
+Sales % of Total =
+DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], ALLSELECTED ( Sales ) ) )
+
+Profit % of Total =
+DIVIDE ( [Total Profit], CALCULATE ( [Total Profit], ALLSELECTED ( Sales ) ) )
+
+Loss-Making Flag = IF ( [Total Profit] < 0, "Loss", "Profit" )
+
+Loss-Making Products =
+COUNTROWS ( FILTER ( VALUES ( Sales[Product ID] ), [Total Profit] < 0 ) )
+
+Total Losses =
+SUMX ( VALUES ( Sales[Product ID] ), VAR p = [Total Profit] RETURN IF ( p < 0, p, 0 ) )
+
+// ---------------------------------------------------------------------
+// 5. DISCOUNT ANALYSIS
+// ---------------------------------------------------------------------
+// Create as a calculated column on Sales (Table view > New column):
+Discount Band =
+SWITCH (
+    TRUE (),
+    Sales[Discount] = 0,    "0% (none)",
+    Sales[Discount] <= 0.2, "1-20%",
+    Sales[Discount] <= 0.4, "21-40%",
+    "Over 40%"
+)
+// Sort order helper (calculated column), then sort 'Discount Band' by it:
+Discount Band Sort =
+SWITCH ( TRUE (), Sales[Discount] = 0, 1, Sales[Discount] <= 0.2, 2, Sales[Discount] <= 0.4, 3, 4 )
+
+// ---------------------------------------------------------------------
+// 6. DYNAMIC TITLES / FORMATTING HELPERS
+// ---------------------------------------------------------------------
+Selected Year Label =
+IF ( ISFILTERED ( 'Calendar'[Year] ),
+     "Year: " & CONCATENATEX ( VALUES ( 'Calendar'[Year] ), 'Calendar'[Year], ", ", 'Calendar'[Year], ASC ),
+     "All Years" )
+
+Margin Color =        // use in Conditional formatting > Font color > Format by: Field value
+SWITCH ( TRUE (), [Profit Margin %] < 0, "#C0392B", [Profit Margin %] < 0.10, "#E1A100", "#17A2A2" )
+
+YoY Arrow =
+IF ( [Sales YoY %] >= 0, "▲ ", "▼ " ) & FORMAT ( [Sales YoY %], "0.0%" )

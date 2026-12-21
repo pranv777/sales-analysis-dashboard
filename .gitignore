@@ -1,0 +1,8 @@
+.DS_Store
+~$*.xlsx
+.pbi/
+
+# Local editable Power BI project
+/powerbi/Sales_Analysis_Dashboard.pbip
+/powerbi/Sales_Analysis_Dashboard.Report/
+/powerbi/Sales_Analysis_Dashboard.SemanticModel/
