@@ -25,8 +25,9 @@ The workbook, images and written recommendations are snapshots. The Power BI rep
 
 ![Executive overview of the Superstore dashboard](powerbi/screenshots/01-executive-overview.png)
 
-- [Products and categories](powerbi/screenshots/02-products-and-categories.png)
-- [Regions and time](powerbi/screenshots/03-regions-and-time.png)
+![Products and categories](powerbi/screenshots/02-products-and-categories.png)
+
+![Regions and time](powerbi/screenshots/03-regions-and-time.png)
 
 ## Features
 
